@@ -1,0 +1,81 @@
+--================ MUZASCRIPT BLINK =================--
+
+repeat task.wait() until game:IsLoaded()
+
+-- NOTIFICATION
+pcall(function()
+    game.StarterGui:SetCore("SendNotification", {
+        Title = "muzascript",
+        Text = "script berhasil dijalankan",
+        Duration = 3
+    })
+end)
+
+local Players = game:GetService("Players")
+local lp = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+local function getChar()
+    return lp.Character or lp.CharacterAdded:Wait()
+end
+
+--================ UI =================--
+local gui = Instance.new("ScreenGui", gethui())
+gui.Name = "muzascript_blink"
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0,180,0,100)
+frame.Position = UDim2.new(0.05,0,0.6,0)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+frame.Active = true
+frame.Draggable = true
+
+-- CLOSE BUTTON
+local close = Instance.new("TextButton", frame)
+close.Size = UDim2.new(0,28,0,28)
+close.Position = UDim2.new(1,-30,0,2)
+close.Text = "X"
+close.BackgroundColor3 = Color3.fromRGB(80,30,30)
+close.TextColor3 = Color3.new(1,1,1)
+close.Font = Enum.Font.GothamBold
+close.TextSize = 14
+
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+-- BLINK BUTTON
+local btn = Instance.new("TextButton", frame)
+btn.Size = UDim2.new(1,-10,0,45)
+btn.Position = UDim2.new(0,5,0,30)
+btn.Text = "BLINK"
+btn.BackgroundColor3 = Color3.fromRGB(70,40,40)
+btn.TextColor3 = Color3.new(1,1,1)
+btn.Font = Enum.Font.GothamBold
+btn.TextSize = 16
+
+-- FOOTER
+local footer = Instance.new("TextLabel", frame)
+footer.Size = UDim2.new(1,0,0,20)
+footer.Position = UDim2.new(0,0,1,-20)
+footer.BackgroundTransparency = 1
+footer.Text = "muzascript"
+footer.TextColor3 = Color3.fromRGB(150,150,150)
+footer.Font = Enum.Font.Gotham
+footer.TextSize = 12
+
+--================ LOGIC =================--
+local BLINK_DIST = 22 -- jarak blink aman
+
+btn.MouseButton1Click:Connect(function()
+    local char = getChar()
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+
+    local dir = Camera.CFrame.LookVector
+    local flatDir = Vector3.new(dir.X,0,dir.Z)
+    if flatDir.Magnitude < 0.1 then return end
+
+    local targetPos = hrp.Position + flatDir.Unit * BLINK_DIST
+    hrp.CFrame = CFrame.new(targetPos + Vector3.new(0,2,0))
+end)
